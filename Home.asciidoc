@@ -45,15 +45,15 @@ o nome da função seguido de parênteses e quaisquer parâmetros que a função
 
 == Passar uma função para outra função
 
-Conseguimos identificar que estamos passando uma função para que outra função execute ela pra nós quando
+Conseguimos identificar que está sendo passada uma função para outra função executar, quando
 temos a palavra `function`. 
 Sabemos que `function` é usada para criar uma função. 
 Assim, estamos passando uma nova função para outra função. 
-Esta nova função normalmente não tem nome, como é o caso do exemplo acima, o que chamamos de função anônima.
+Esta nova função normalmente não tem nome, como é o caso do exemplo acima, o que chamamos de **função anônima**.
 
 Outra possibilidade é quando apenas indicamos o nome de uma função pré existente que deve ser chamada, 
 sem incluir os parênteses. 
-Sem os parênteses não é chamada de função, logo, estamos passando a função em si, não o resultado dela. 
+Sem os parênteses, não estamos fazendo chamada de função: estamos passando a função em si, não o resultado dela. 
 O exemplo abaixo mostra como fazer isso. 
 Neste caso, deixamos de ter uma função anônima, permitindo que tal função seja usada em outros lugares. 
 No exemplo anterior, a função que exibe o alert não tem como ser chamada em outro lugar.
@@ -68,6 +68,7 @@ setTimeout(show, 3000);
 
 Observe que não usamos `show()` e sim apenas `show`, sem parênteses, dentro do `setTimeout`, 
 o que indica que estamos passando uma função para outra executar.
+A prova de que não estamos chamando a função `show` para possivelmente obter seu resultado e passar à função `setTimeout`, é que, se fosse assim, o alert seria exibido imediatamente.
 
 == O problema do this
 
@@ -196,7 +197,9 @@ Em JavaScript podemos passar métodos por parâmetro para outros métodos de dua
 - passando apenas o nome de uma função existente, sem incluir os parênteses.
 
 No exemplo da linha de código acima, estamos criando uma função anônima apenas para chamar uma função existente.
-Neste caso, poderíamos intuitivamente pensar em simplificar isso, passando apenas o nome da função existente, fazendo `window.setTimeout(this.show, 3000);`. Apesar de ser a coisa lógica a ser feita, também não funciona, devido aos bugs do JavaScript. Apenas obtemos um erro diferente.
+Neste caso, poderíamos intuitivamente pensar em simplificar isso, passando apenas o nome da função existente, fazendo `window.setTimeout(this.show, 3000)`. Apesar de ser a coisa lógica a ser feita, também não funciona, devido aos bugs do JavaScript. Apenas obtemos um erro diferente.
+
+Esta tentativa vai apenas fazer com que a função `show` seja executada a partir do objeto `this` esperado (o objeto atual da classe `Jogo`). Mas como dentro do método `show` nós usamos o this novamente, apenas postergamos o erro para quando o `show` for de fato chamado.
 
 == A solução
 
@@ -204,7 +207,7 @@ A forma mais simples de resolver tal problema é usando o recuros de _Arrow Func
 Isto é um recurso de programação funcional, que outras linguagens chamam de _Lambda Expressions_ (Expressões Lambda).
 Tal recurso é uma forma simplificada de escrever funções anônimas, que usa uma seta =>, por isso o nome _Arrow Functions_.
 
-Então, relembrando a chamada `window.setTimeout(function () { this.show(); }, 3000);`, observe que:
+Então, relembrando a chamada `window.setTimeout(function () { this.show(); }, 3000)`, observe que:
 
 - estamos criando uma função anônima;
 - tal função não recebe parâmetros, pois os parênteses estão vazios.
