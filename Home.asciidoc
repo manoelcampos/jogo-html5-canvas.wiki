@@ -1,0 +1,235 @@
+:numbered:
+
+ifdef::env-github[]
+:outfilesuffix: .adoc
+:caution-caption: :fire:
+:important-caption: :exclamation:
+:note-caption: :paperclip:
+:tip-caption: :bulb:
+:warning-caption: :warning:
+endif::[]
+
+= Problema da alteração indevida do objeto this que ocorre em JavaScript
+
+A linguagem JavaScript possui um enorme problema de alterar indevidamente o objeto `this`, 
+causando erros em nossas aplicações e inúmeras dores de cabeça se não formos cautelosos.
+Este artigo apresenta o problema e uma forma simples de resolver.
+
+O problema do `this` mudar de valor ocorre quando precisamos passar uma função por parâmetro para outra função.
+Isto é um conceito de programação funcional, que é amplamente utilizado atualmente.
+Este é o caso, por exemplo, do método window.setTimeout, que permite executar uma função que indicarmos,
+apenas depois de um determinado tempo.
+
+Por exemplo, ao chamar:
+
+```javascript
+setTimeout(function(){ alert("Exibindo mensagem depois de 3 segundos!"); }, 3000);
+```
+
+É exibida uma mensagem (alert) na tela somente depois de 3 segundos que o `setTimeout` foi chamado.
+Neste caso, não estamos passando um valor para o `setTimeout`, mas sim uma função.
+Isto quer dizer que não estamos pegando o resultado desta função que exibe o alert e passando para o `setTimeout`.
+Estamos dizendo pro `setTimeout` pegar a função que passamos, e somente depois de 3 segundos, chamar tal função.
+Assim, é o `setTimeout` que chama a função, não somos nós.
+Podemos identificar esta diferença entre pasar uma função para outra função 
+e passar o resultado de uma função para outra facilmente:
+
+== Passar o resultado de uma função para outra
+
+Este é o caso de funções regulares (a grande maioria das funções), como `console.log()`. 
+Se chamarmos `console.log(Math.random())`, estamos passando o resultado da função `Math.random()` para para a `console.log()`. 
+Assim, nós estamos chamando `Math.random()` e passando o resultado pro `console.log()`. 
+O `Math.random()` retorna um número aleatório. 
+Note que neste caso, dentro do `console.log`, temos uma chamada de função convencional: 
+o nome da função seguido de parênteses e quaisquer parâmetros que a função exija (o `random()` não tem parâmetros).
+
+== Passar uma função para outra função
+
+Conseguimos identificar que estamos passando uma função para que outra função execute ela pra nós quando
+temos a palavra `function`. 
+Sabemos que `function` é usada para criar uma função. 
+Assim, estamos passando uma nova função para outra função. 
+Esta nova função normalmente não tem nome, como é o caso do exemplo acima, o que chamamos de função anônima.
+
+Outra possibilidade é quando apenas indicamos o nome de uma função pré existente que deve ser chamada, 
+sem incluir os parênteses. 
+Sem os parênteses não é chamada de função, logo, estamos passando a função em si, não o resultado dela. 
+O exemplo abaixo mostra como fazer isso. 
+Neste caso, deixamos de ter uma função anônima, permitindo que tal função seja usada em outros lugares. 
+No exemplo anterior, a função que exibe o alert não tem como ser chamada em outro lugar.
+
+```javascript
+function show(){ 
+   alert("Olá, bem vindo!"); 
+}
+
+setTimeout(show, 3000);
+```
+
+Observe que não usamos `show()` e sim apenas `show`, sem parênteses, dentro do `setTimeout`, 
+o que indica que estamos passando uma função para outra executar.
+
+== O problema do this
+
+Bem, o que acontece com o `this` é que, quando este código dos exemplos acima são colocados dentro de uma classe,
+a função `show` se torna um método. Ou seja, antes ela era uma função regular, que não estava dentro de uma classe
+e agora ela é uma função dentro de uma classe (um método). 
+
+Se dentro deste método `show` precisarmos acessar qualquer outro método da classe onde tais métodos estão, teremos que usar `this.nomeDoMetodo()`. Se o método inicial (como o `show`) foi chamado da forma como mostrado na Seção 2, o JavaScript vai alterar indevidamente o `this` e assim nosso código não vai funcionar.
+
+Para entender o problema, copie o código abaixo para um arquivo HTML e abra no navegador. 
+Veja os comentários no código.
+
+```javascript
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Aguarde 3 segundos e perceberá que nada acontece. 
+    Pressione F12 para abrir o console e verá que ocorreu
+    o erro "this.show is not a function", indicando que  
+    "show" não é uma função. Neste caso, o objeto this
+    não possui uma função chamada "show".
+    Veja os comentários no código.
+    </h1>
+    
+    <script>
+        /**
+         * Classe que representaria a interface de um jogo,
+         * formada por uma série de figuras geométricas
+         * como retângulos.
+         */
+        class Jogo {
+            /**
+             * Instancia um novo jogo.
+             */
+            constructor() {
+                //Cria um vetor de figuras geométricas que formam a interface gráfica do jogo
+                this.figuras = [new Retangulo(10, 40), new Retangulo(12, 34)];
+
+                /*Define que o jogo será carregado apenas depois de 3 segundos,
+                quando o método show desta classe será chamado, isto é,
+                quando this.show() será chamado.
+                O problema com da alteração indevida do this ocorre quando:
+                1) estamos dentro de um método de uma classe 
+                   e passamos uma função para outro método;
+                2) dentro de tal função (que normalmente é uma função anônima),
+                   usamos o this para acessar outro método da própria classe onde estamos.
+                   Assim, esta função anônima apenas executaria tal método.
+
+                Aqui temos exatamente este cenário:
+                1) estamos dentro do método construtor da classe Jogo
+                   e passamos uma função anônima para o método window.setTimeout.
+                   O setTimeout vai chamar a função anônima que indicamos, 
+                   apenas depois de um tempo estipulado (3 segundos, neste caso).
+                2) dentro da função anônima, estamos tentando acessar o método show()
+                   do objeto atual da classe Jogo.
+                   Como a linha de código abaixo está dentro de tal classe,
+                   ao usar this, esperamos estar acessando o objeto atual da classe Jogo.
+                   No entanto, como o this está sendo usado dentro de uma função
+                   anônima, o JS indevidamente alterar tal referência para outro objeto.
+                   Assim, quando pensamos que com this.show() estamos acessando 
+                   o objeto Jogo atual, na verdade estaremos acessando um outro objeto qualquer,
+                   que muito provavelmente não terá um método show().
+                   Daí ocorre o erro "this.show is not a function",
+                   que neste caso significa que a função show não existe.
+            
+                */
+                window.setTimeout(function () { this.show(); }, 3000);
+            }
+
+            /**
+             * Exibe um alert com as dimensões dos retângulos
+             * que formam a interface gráfica do jogo,
+             * para simular o desenho do jogo na tela.
+             */
+            show(){
+                let msg = "";
+                for(let i = 0; i < this.figuras.length; i++){
+                    msg += this.figuras[i].toString() + "\n";
+                }
+
+                window.alert(msg);
+            }
+        }
+
+        /**
+         * Uma classe para hipoteticamente criar retângulos
+         * para formar a interface gráfica de um jogo.
+         */
+        class Retangulo {
+            /**
+             * Cria um retângulo, definindo suas dimensões.
+             * 
+             * @param altura altura do retângulo
+             * @param largura largura do retângulo
+             */
+            constructor(altura, largura) {
+                this.altura = altura;
+                this.largura = largura;
+            }
+
+            /**
+             * Obtém as dimensões do retângulo como uma String.
+             */
+            toString() {
+                return "Retangulo[Altura: " + this.altura + " Largura: " + this.largura + "]";
+            }
+        };
+            
+        //Instancia um objeto Jogo, que inicia então a aplicação.
+        let jogo = new Jogo();
+    </script>
+</body>
+</html>
+```
+
+Depois de ter lido o código e os comentários acima, observe que na linha `window.setTimeout(function () { this.show(); }, 3000)` estamos criando uma função anônima que chama o método `show()` da classe `Jogo`. Para isso, usamos o `this` para idnicar que queremos que o método `show` seja chamado a partir do objeto `Jogo` atual.
+Como podem ver no console JavaScript do navegador (F12), este código gera um erro, como explicado acima.
+
+Em JavaScript podemos passar métodos por parâmetro para outros métodos de duas formas (como em muitas linguagens), como apresentado anteriormente:
+
+- passando uma função anônima;
+- passando apenas o nome de uma função existente, sem incluir os parênteses.
+
+No exemplo da linha de código acima, estamos criando uma função anônima apenas para chamar uma função existente.
+Neste caso, poderíamos intuitivamente pensar em simplificar isso, passando apenas o nome da função existente, fazendo `window.setTimeout(this.show, 3000);`. Apesar de ser a coisa lógica a ser feita, também não funciona, devido aos bugs do JavaScript. Apenas obtemos um erro diferente.
+
+== A solução
+
+A forma mais simples de resolver tal problema é usando o recuros de _Arrow Functions_ (Funções Seta) do JavaScript.
+Isto é um recurso de programação funcional, que outras linguagens chamam de _Lambda Expressions_ (Expressões Lambda).
+Tal recurso é uma forma simplificada de escrever funções anônimas, que usa uma seta =>, por isso o nome _Arrow Functions_.
+
+Então, relembrando a chamada `window.setTimeout(function () { this.show(); }, 3000);`, observe que:
+
+- estamos criando uma função anônima;
+- tal função não recebe parâmetros, pois os parênteses estão vazios.
+
+No caso de funções anônimas, o nome da função é eliminado, tornando mais sucinta a sintaxe para a escrita de tais funções. Apesar de ser permitido incluir um nome,
+se declaramos uma função assim dentro da chamada de outra função, não conseguiremos reusar a função de 
+qualquer forma, logo, o nome não tem utilidade.
+
+Com as _Arrow Functions_, apenas tornando isto mais simples ainda pela eliminação de mais detalhes
+repetitivos: removemos a palavra `function`, as chaves e o ponto-e-vírgula depois da chamada do método dentro da função anônima. Por fim, temos apenas que incluir a seta => depois dos parênteses. A linha anterior então fica como:
+
+```javascript
+window.setTimeout(() => this.show(), 3000);
+```
+
+Ela continua dizendo que estamos passando uma função anônima para o `setTimeout`, que não possui parâmetros, e que apenas chama o método show do objeto atual `this`, neste caso um objeto da classe `Jogo`. 
+
+Existem muito mais detalhes sobre _Arrow Functions_ e programação funcional, que estão fora do escopo deste artigo.
+Um detalhe adicional que desejo frisar é que, caso a sua _Arrow Function_ esteja executando mais de uma linha de código, as chaves e ponto-e-vírgula são obrigatórios. Veja o exemplo abaixo:
+
+```javascript
+window.setTimeout(
+   () => {
+      document.title = "Aprendendo o básico sobre Arrow Functions em JS";
+      this.show();
+   }, 
+   3000);
+```
