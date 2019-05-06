@@ -66,7 +66,7 @@ function show(){
 setTimeout(show, 3000);
 ```
 
-Observe que não usamos `show()` e sim apenas `show`, sem parênteses, dentro do `setTimeout`, 
+Observe que não usamos `show()` e sim apenas `show`, sem parênteses, dentro de `setTimeout()`, 
 o que indica que estamos passando uma função para outra executar.
 A prova de que não estamos chamando a função `show` para possivelmente obter seu resultado e passar à função `setTimeout`, é que, se fosse assim, o alert seria exibido imediatamente.
 
