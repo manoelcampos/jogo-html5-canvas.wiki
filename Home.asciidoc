@@ -40,7 +40,7 @@ Este é o caso de funções regulares (a grande maioria das funções), como `co
 Se chamarmos `console.log(Math.random())`, estamos passando o resultado da função `Math.random()` para a `console.log()`. 
 Ou seja, estamos chamando `Math.random()` e passando o resultado pra `console.log()`. 
 A `Math.random()` retorna um número aleatório. 
-Note que neste caso, dentro do `console.log`, temos uma chamada de função convencional: 
+Note que neste caso, dentro de `console.log()`, temos uma chamada de função convencional: 
 o nome da função seguido de parênteses e quaisquer parâmetros que a função exija (o `random()` não tem parâmetros).
 
 == Passar uma função para outra função
