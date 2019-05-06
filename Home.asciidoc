@@ -39,7 +39,7 @@ e passar o resultado de uma função para outra facilmente:
 Este é o caso de funções regulares (a grande maioria das funções), como `console.log()` ou a `alert()` usada anteriromente. 
 Se chamarmos `console.log(Math.random())`, estamos passando o resultado da função `Math.random()` para a `console.log()`. 
 Ou seja, estamos chamando `Math.random()` e passando o resultado pra `console.log()`. 
-O `Math.random()` retorna um número aleatório. 
+A `Math.random()` retorna um número aleatório. 
 Note que neste caso, dentro do `console.log`, temos uma chamada de função convencional: 
 o nome da função seguido de parênteses e quaisquer parâmetros que a função exija (o `random()` não tem parâmetros).
 
