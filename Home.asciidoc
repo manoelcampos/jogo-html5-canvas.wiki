@@ -36,7 +36,7 @@ e passar o resultado de uma função para outra facilmente:
 
 == Passar o resultado de uma função para outra
 
-Este é o caso de funções regulares (a grande maioria das funções), como `console.log()`. 
+Este é o caso de funções regulares (a grande maioria das funções), como `console.log()` ou a `alert()` usada anteriromente. 
 Se chamarmos `console.log(Math.random())`, estamos passando o resultado da função `Math.random()` para para a `console.log()`. 
 Assim, nós estamos chamando `Math.random()` e passando o resultado pro `console.log()`. 
 O `Math.random()` retorna um número aleatório. 
